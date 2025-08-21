@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BIDMAS Challenge - Math Game</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #333;
+        }
+        .container {
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 600px;
+            padding: 25px;
+            text-align: center;
+        }
+        h1 {
+            color: #ff6b6b;
+            margin-top: 0;
+            text-shadow: 2px 2px 0px #ffd166;
+            font-size: 2.5rem;
+        }
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            background: #f0f7ff;
+            padding: 10px;
+            border-radius: 10px;
+        }
+        .bidmas-rules {
+            background: #fff4e6;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            text-align: left;
+        }
+        .bidmas-rules h3 {
+            margin-top: 0;
+            color: #ff9a3c;
+        }
+        .bidmas-letters {
+            display: flex;
+            justify-content: center;
+            margin: 15px 0;
+        }
+        .bidmas-letter {
+            width: 40px;
+            height: 40px;
+            background: #ff6b6b;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 5px;
+            font-weight: bold;
+            box-shadow: 0 3px 5px rgba(0,0,0,0.2);
+        }
+        .question {
+            font-size: 1.8rem;
+            margin: 20px 0;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px dashed #6a11cb;
+        }
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .option {
+            background: #4ecdc4;
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .option:hover {
+            background: #1a535c;
+            transform: translateY(-3px);
+        }
+        .feedback {
+            font-size: 1.5rem;
+            margin: 20px 0;
+            min-height: 60px;
+            font-weight: bold;
+        }
+        .correct {
+            color: #2ecc71;
+        }
+        .incorrect {
+            color: #e74c3c;
+        }
+        .next-btn {
+            background: #ff9a3c;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s;
+        }
+        .next-btn:hover {
+            background: #ff6b6b;
+            transform: scale(1.05);
+        }
+        .score-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 20px;
+        }
+        .score {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #6a11cb;
+        }
+        .progress-bar {
+            height: 10px;
+            background: #f0f7ff;
+            border-radius: 5px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #ff6b6b, #ff9a3c);
+            width: 0%;
+            transition: width 0.5s;
+        }
+        @media (max-width: 500px) {
+            .options {
+                grid-template-columns: 1fr;
+            }
+            .question {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>BIDMAS Challenge</h1>
+        
+        <div class="game-info">
+            <div>Score: <span id="score">0</span></div>
+            <div>Question: <span id="question-number">1</span>/10</div>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress" id="progress"></div>
+        </div>
+        
+        <div class="bidmas-rules">
+            <h3>Remember BIDMAS:</h3>
+            <div class="bidmas-letters">
+                <div class="bidmas-letter">B</div>
+                <div class="bidmas-letter">I</div>
+                <div class="bidmas-letter">D</div>
+                <div class="bidmas-letter">M</div>
+                <div class="bidmas-letter">A</div>
+                <div class="bidmas-letter">S</div>
+            </div>
+            <p>Brackets, Indices, Division, Multiplication, Addition, Subtraction</p>
+        </div>
+        
+        <div class="question" id="question">5 + 3 × 2</div>
+        
+        <div class="options">
+            <button class="option" id="option1">11</button>
+            <button class="option" id="option2">16</button>
+            <button class="option" id="option3">13</button>
+            <button class="option" id="option4">10</button>
+        </div>
+        
+        <div class="feedback" id="feedback"></div>
+        
+        <button class="next-btn" id="next-btn">Next Question</button>
+    </div>
+
+    <script>
+        // Game variables
+        let score = 0;
+        let currentQuestion = 0;
+        const totalQuestions = 10;
+        
+        // DOM elements
+        const questionElement = document.getElementById('question');
+        const option1Element = document.getElementById('option1');
+        const option2Element = document.getElementById('option2');
+        const option3Element = document.getElementById('option3');
+        const option4Element = document.getElementById('option4');
+        const feedbackElement = document.getElementById('feedback');
+        const nextButton = document.getElementById('next-btn');
+        const scoreElement = document.getElementById('score');
+        const questionNumberElement = document.getElementById('question-number');
+        const progressElement = document.getElementById('progress');
+        
+        // Questions for the game
+        const questions = [
+            {
+                question: "5 + 3 × 2",
+                options: ["11", "16", "13", "10"],
+                answer: 0
+            },
+            {
+                question: "(4 + 5) × 3",
+                options: ["27", "17", "19", "21"],
+                answer: 0
+            },
+            {
+                question: "12 ÷ 4 + 2",
+                options: ["5", "3", "6", "4"],
+                answer: 0
+            },
+            {
+                question: "8 - 4 ÷ 2",
+                options: ["6", "2", "4", "3"],
+                answer: 0
+            },
+            {
+                question: "3 + 6 × (5 + 4) ÷ 3 - 7",
+                options: ["14", "18", "20", "12"],
+                answer: 0
+            },
+            {
+                question: "10 ÷ 2 × 5",
+                options: ["25", "1", "10", "15"],
+                answer: 0
+            },
+            {
+                question: "2² + 3 × 4",
+                options: ["16", "20", "22", "18"],
+                answer: 0
+            },
+            {
+                question: "(10 - 4) × (3 + 2)",
+                options: ["30", "28", "32", "26"],
+                answer: 0
+            },
+            {
+                question: "15 - 3 × 4 ÷ 2",
+                options: ["9", "12", "6", "24"],
+                answer: 0
+            },
+            {
+                question: "5 × 3 + 12 ÷ 4",
+                options: ["18", "16", "19", "21"],
+                answer: 0
+            }
+        ];
+        
+        // Initialize the game
+        function initGame() {
+            currentQuestion = 0;
+            score = 0;
+            scoreElement.textContent = score;
+            questionNumberElement.textContent = currentQuestion + 1;
+            progressElement.style.width = '0%';
+            
+            loadQuestion();
+            
+            // Add event listeners to options
+            option1Element.addEventListener('click', () => checkAnswer(0));
+            option2Element.addEventListener('click', () => checkAnswer(1));
+            option3Element.addEventListener('click', () => checkAnswer(2));
+            option4Element.addEventListener('click', () => checkAnswer(3));
+            
+            nextButton.addEventListener('click', loadNextQuestion);
+        }
+        
+        // Load the current question
+        function loadQuestion() {
+            const question = questions[currentQuestion];
+            questionElement.textContent = question.question;
+            option1Element.textContent = question.options[0];
+            option2Element.textContent = question.options[1];
+            option3Element.textContent = question.options[2];
+            option4Element.textContent = question.options[3];
+            
+            // Reset feedback and buttons
+            feedbackElement.textContent = '';
+            feedbackElement.className = 'feedback';
+            nextButton.style.display = 'none';
+            
+            // Enable all buttons
+            const options = document.querySelectorAll('.option');
+            options.forEach(option => {
+                option.disabled = false;
+                option.style.opacity = '1';
+            });
+        }
+        
+        // Check if the selected answer is correct
+        function checkAnswer(selectedOption) {
+            const question = questions[currentQuestion];
+            const options = document.querySelectorAll('.option');
+            
+            // Disable all buttons after selection
+            options.forEach(option => {
+                option.disabled = true;
+            });
+            
+            if (selectedOption === question.answer) {
+                feedbackElement.textContent = 'Correct! Well done!';
+                feedbackElement.className = 'feedback correct';
+                options[selectedOption].style.background = '#2ecc71';
+                score++;
+                scoreElement.textContent = score;
+            } else {
+                feedbackElement.textContent = `Incorrect. The right answer is ${question.options[question.answer]}.`;
+                feedbackElement.className = 'feedback incorrect';
+                options[selectedOption].style.background = '#e74c3c';
+                options[question.answer].style.background = '#2ecc71';
+            }
+            
+            nextButton.style.display = 'inline-block';
+        }
+        
+        // Load the next question
+        function loadNextQuestion() {
+            currentQuestion++;
+            questionNumberElement.textContent = currentQuestion + 1;
+            
+            // Update progress bar
+            progressElement.style.width = `${(currentQuestion / totalQuestions) * 100}%`;
+            
+            if (currentQuestion < totalQuestions) {
+                loadQuestion();
+            } else {
+                endGame();
+            }
+        }
+        
+        // End the game and show final score
+        function endGame() {
+            questionElement.textContent = 'Game Over!';
+            questionElement.style.fontSize = '2rem';
+            
+            const optionsContainer = document.querySelector('.options');
+            optionsContainer.innerHTML = '';
+            
+            feedbackElement.textContent = `Your final score is ${score}/${totalQuestions}`;
+            
+            if (score >= 7) {
+                feedbackElement.textContent += ' - Excellent job!';
+                feedbackElement.className = 'feedback correct';
+            } else if (score >= 5) {
+                feedbackElement.textContent += ' - Good effort!';
+                feedbackElement.className = 'feedback';
+            } else {
+                feedbackElement.textContent += ' - Keep practicing!';
+                feedbackElement.className = 'feedback incorrect';
+            }
+            
+            nextButton.textContent = 'Play Again';
+            nextButton.removeEventListener('click', loadNextQuestion);
+            nextButton.addEventListener('click', () => {
+                window.location.reload();
+            });
+        }
+        
+        // Start the game when the page loads
+        window.onload = initGame;
+    </script>
+</body>
+</html>
